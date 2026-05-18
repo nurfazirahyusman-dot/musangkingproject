@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrotech Precision Dashboard: Durian Growth Kinetics</title>
+    <!-- Chart.js for beautiful interactive analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f4f7f5 0%, #e9f0ea 100%);
+            --panel-bg: #ffffff;
+            --primary: #1b5e20;
+            --primary-light: #4c8c5a;
+            --primary-accent: #e8f5e9;
+            --dark-surface: #1e293b;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --accent-glow: rgba(27, 94, 32, 0.15);
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 30px 15px;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--panel-bg);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0,0,0,0.02);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--primary-light);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin: 0 0 8px 0;
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        @media (min-width: 768px) {
+            .grid { grid-template-columns: 1.4fr 1fr; }
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.01);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .problem-box {
+            border-top: 4px solid var(--primary);
+            background-color: rgba(232, 245, 233, 0.4);
+        }
+
+        .problem-box h3 {
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+
+        .formula-box {
+            background: var(--dark-surface);
+            color: #f1f5f9;
+            border: none;
+        }
+
+        .formula-box h3 { 
+            color: #10b981; 
+            margin-top: 0;
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+
+        .math-container {
+            margin: 14px 0;
+        }
+
+        .math-label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .math-style {
+            font-family: 'Cambria', 'Times New Roman', serif;
+            font-size: 1.4rem;
+            color: #ffffff;
+            padding: 4px 0;
+            display: block;
+        }
+
+        .derivative-highlight { 
+            color: #34d399; 
+            font-weight: bold;
+        }
+
+        .chart-section {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+        }
+
+        .instruction-tag {
+            text-align: center;
+            font-weight: 500;
+            color: var(--primary-light);
+            background: var(--primary-accent);
+            padding: 8px 20px;
+            border-radius: 30px;
+            display: inline-block;
+            margin: 0 auto 20px auto;
+            font-size: 0.9rem;
+        }
+
+        .center-wrapper {
+            text-align: center;
+        }
+
+        .output-panel {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 25px;
+            border-radius: 18px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Active dynamic states for output panel */
+        .output-panel.active-analysis {
+            border-color: #cbd5e1;
+            background: #ffffff;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+        }
+
+        .output-header {
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .metrics-row {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .metric-badge {
+            background: #f1f5f9;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .metric-badge strong {
+            color: #0f172a;
+        }
+
+        .layman-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #64748b;
+            transition: all 0.3s ease;
+        }
+
+        /* Color profiles based on growth triggers */
+        .layman-card.zone-lag { border-left-color: #94a3b8; background: #f8fafc; }
+        .layman-card.zone-peak { border-left-color: #ef4444; background: #fef2f2; }
+        .layman-card.zone-mature { border-left-color: #10b981; background: #f0fdf4; }
+
+        footer {
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        footer a { 
+            color: var(--primary-light); 
+            text-decoration: none; 
+            font-weight: 600;
+        }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <header>
+        <h1>Smart Agrotech Math Simulator</h1>
+        <p class="subtitle">Applying Calculus Derivatives to Musang King Durian (D197) Development</p>
+    </header>
+
+    <div class="grid">
+        <div class="card problem-box">
+            <h3>The Bioscience Problem</h3>
+            <p style="margin: 0; color: #475569; font-size: 0.95rem;">
+                In smart fruit plantations across Raub, Pahang, tracking fruit mass accumulatory phases is critical. Musang King durians experience an intense sigmoidal vegetative growth surge. By applying calculus to continuous digital caliper weight telemetry, we find the <strong>Instantaneous Growth Rate</strong>. Knowing the exact rate of change allows agrotech systems to auto-regulate potassium-heavy fertigation doses right when the tree experiences peak physiological sink demands.
+            </p>
+        </div>
+        
+        <div class="card formula-box">
+            <h3>Mathematical Modeling</h3>
+            <div class="math-container">
+                <span class="math-label">Weight Function f(t)</span>
+                <span class="math-style">W(t) = -0.005t³ + 1.1t² - 60t + 1000</span>
+            </div>
+            <div class="math-container" style="margin-bottom: 0;">
+                <span class="math-label">Derivative f'(t) (Growth Rate)</span>
+                <span class="math-style derivative-highlight">W'(t) = -0.015t² + 2.2t - 60</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="center-wrapper">
+        <div class="instruction-tag">
+            💡 <strong>Interactive Curve:</strong> Click anywhere along the line to read data points & derivatives
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <canvas id="durianChart"></canvas>
+    </div>
+
+    <div class="output-panel" id="analysisOutput">
+        <div class="output-header">📊 Calculus Dynamic Output Tracker</div>
+        <p id="placeholderText" style="margin: 0; color: var(--text-muted);">Click on a data node along the curve graph above to calculate the derivative value and view agrotech ecosystem insights.</p>
+    </div>
+
+    <footer>
+        <strong>Biological Data Mapping Sources:</strong> <br>
+        <a href="https://www.mardi.gov.my" target="_blank">Malaysian Agricultural Research and Development Institute (MARDI) Crop Phenology Guidelines</a> &bull; 
+        <a href="https://psasir.upm.edu.my" target="_blank">Universiti Putra Malaysia (UPM) Crop Science Repository</a>
+    </footer>
+</div>
+
+<script>
+    const daysData = [];
+    const weightsData = [];
+
+    // Calculate growth curve for days 30 through 110
+    for (let t = 30; t <= 110; t += 2) {
+        daysData.push(t);
+        let w = (-0.005 * Math.pow(t, 3)) + (1.1 * Math.pow(t, 2)) - (60 * t) + 1000;
+        weightsData.push(w.toFixed(1));
+    }
+
+    const ctx = document.getElementById('durianChart').getContext('2d');
+    
+    // Create a beautiful subtle gradient background under the graph line
+    const lineGradient = ctx.createLinearGradient(0, 0, 0, 350);
+    lineGradient.addColorStop(0, 'rgba(34, 197, 94, 0.25)');
+    lineGradient.addColorStop(1, 'rgba(34, 197, 94, 0.00)');
+
+    const durianChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: daysData,
+            datasets: [{
+                label: 'Fruit Weight (grams)',
+                data: weightsData,
+                borderColor: '#16a34a',
+                backgroundColor: lineGradient,
+                borderWidth: 3.5,
+                fill: true,
+                tension: 0.2,
+                pointRadius: 2,
+                pointHoverRadius: 8,
+                pointHoverBackgroundColor: '#ffffff',
+                pointHoverBorderColor: '#16a34a',
+                pointHoverBorderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2.3,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: 'Days After Full Bloom (DAFB)', font: { weight: '600', size: 12, family: 'system-ui' }, color: '#475569' },
+                    grid: { color: '#f1f5f9' }
+                },
+                y: {
+                    title: { display: true, text: 'Fruit Weight W(t) [Grams]', font: { weight: '600', size: 12, family: 'system-ui' }, color: '#475569' },
+                    grid: { color: '#f1f5f9' }
+                }
+            },
+            animation: {
+                duration: 1400,
+                easing: 'easeInOutCubic'
+            },
+            onClick: (event, activeElements) => {
+                if (activeElements.length > 0) {
+                    const index = activeElements[0].index;
+                    const day = daysData[index];
+                    const weight = weightsData[index];
+
+                    // Calculus derivative equation processing: W'(t) = -0.015t^2 + 2.2t - 60
+                    const rate = (-0.015 * Math.pow(day, 2)) + (2.2 * day) - 60;
+
+                    updateDashboardUI(day, weight, rate);
+                }
+            }
+        }
+    });
+
+    function updateDashboardUI(day, weight, rate) {
+        const panel = document.getElementById('analysisOutput');
+        panel.classList.add('active-analysis');
+
+        let zoneClass = "";
+        let zoneTitle = "";
+        let interpretationText = "";
+
+        // Customize layout blocks based on numerical derivative thresholds
+        if (day < 55) {
+            zoneClass = "zone-lag";
+            zoneTitle = "Early Lag / Cell Division Phase";
+            interpretationText = `The fruit is currently growing slowly at <strong>${rate.toFixed(2)} g/day</strong>. Its internal structural scaffolding is setting up, meaning plant metabolic fertilizer demands are light. Keep base water running smoothly, but avoid pushing extra heavy nutrients yet to prevent chemical run-off.`;
+        } else if (day >= 55 && day <= 85) {
+            zoneClass = "zone-peak";
+            zoneTitle = "Peak Exponential Growth Splurge";
+            interpretationText = `<strong>High Demands Detected!</strong> The derivative shows the fruit is gaining a massive <strong>${rate.toFixed(2)} grams per day</strong>. The cell structure is ballooning rapidly. Smart farm systems should instantly configure higher potassium (K) ratios via drip irrigation to maximize yield parameters.`;
+        } else {
+            zoneClass = "zone-mature";
+            zoneTitle = "Deceleration & Sugar Ripening Phase";
+            interpretationText = `The structural growth velocity is winding down down to <strong>${rate.toFixed(2)} g/day</strong>. Physical sizing has maxed out. The tree is now actively shifting its internal energy profile towards starch-to-sugar transformations and aroma enrichment. Prepare harvest netting for natural drop drop fall soon.`;
+        }
+
+        panel.innerHTML = `
+            <div class="output-header" style="color: var(--primary);">📊 Diagnostic Results: Day ${day} DAFB</div>
+            
+            <div class="metrics-row">
+                <div class="metric-badge">Accumulated Mass <strong>W(${day})</strong>: <strong>${weight} g</strong> <span style="color:var(--text-muted); font-size:0.85rem;">(${(weight/1000).toFixed(2)} kg)</span></div>
+                <div class="metric-badge">Instantaneous Rate <strong>W'(${day})</strong>: <span style="color: ${rate < 0 ? '#ef4444' : '#16a34a'}; font-weight:700;">${rate.toFixed(2)} g/day</span></div>
+            </div>
+            
+            <div class="layman-card ${zoneClass}">
+                <strong style="font-size:1.05rem; display:block; margin-bottom:6px; color:#0f172a;">${zoneTitle}</strong>
+                <span style="color: #334155; font-size:0.95rem;">${interpretationText}</span>
+            </div>
+        `;
+    }
+</script>
+
+</body>
+</html>
